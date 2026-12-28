@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Link Bypass Pro — Link Helper</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c31;--line:#293653;--text:#edf2ff;--muted:#9aa8c4;--accent:#7c9cff;--good:#72dfb0}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 5%,#1d2a50 0,transparent 35%),var(--bg);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);display:grid;place-items:center;padding:22px}
+main{width:min(680px,100%)}.brand{font-size:13px;letter-spacing:.18em;color:var(--accent);font-weight:800;text-align:center}.panel{margin-top:14px;background:rgba(20,28,49,.94);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,5vw,34px);box-shadow:0 24px 80px #0006}
+h1{text-align:center;margin:4px 0 8px;font-size:clamp(27px,5vw,38px)}.sub{text-align:center;color:var(--muted);margin:0 0 28px}
+label{display:block;font-weight:650;margin:16px 0 8px}input{width:100%;padding:14px 15px;border-radius:12px;border:1px solid var(--line);background:#0c1325;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #7c9cff22}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:12px;padding:12px 17px;font:inherit;font-weight:750;cursor:pointer;background:var(--accent);color:#081126}button.secondary{background:#263450;color:var(--text)}button:focus-visible{outline:3px solid white;outline-offset:3px}
+.note,.result{margin-top:18px;padding:14px 16px;border-radius:12px;background:#0c1427;border:1px solid var(--line);color:var(--muted)}.result strong{color:var(--good)}.result a{color:#a9bdff;overflow-wrap:anywhere}.small{font-size:13px;color:var(--muted)}.hidden{display:none}.footer{text-align:center;margin-top:18px;color:#7f8ba5;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">LINK TOOLS</div>
+  <section class="panel">
+    <h1>LINK BYPASS PRO</h1>
+    <p class="sub">Trình hỗ trợ mở và kiểm tra link rút gọn</p>
+    <label for="shortUrl">1. Dán link rút gọn</label>
+    <input id="shortUrl" type="url" placeholder="https://example.com/short-link" autocomplete="url">
+    <div class="actions">
+      <button id="openBtn">Mở link để tiếp tục</button>
+      <button class="secondary" id="clearBtn">Xóa</button>
+    </div>
+    <div class="note">
+      <strong>2. Nếu trang yêu cầu CAPTCHA</strong><br>
+      Hãy hoàn thành xác minh trực tiếp trên trang web được mở. Công cụ này không tự giải CAPTCHA hay bỏ qua bước bảo vệ.
+    </div>
+    <label for="finalUrl">3. Dán link đích sau khi hoàn tất</label>
+    <input id="finalUrl" type="url" placeholder="https://website-dich.com/..." autocomplete="url">
+    <div class="actions">
+      <button class="secondary" id="checkBtn">Kiểm tra link đích</button>
+      <button class="secondary" id="copyBtn">Sao chép link</button>
+    </div>
+    <div id="result" class="result hidden" aria-live="polite"></div>
+    <p class="small">Lưu ý: Không nhập mật khẩu, mã OTP hoặc thông tin cá nhân vào các trang không đáng tin cậy. Việc mở link sẽ diễn ra trong tab mới.</p>
+  </section>
+  <div class="footer">LINK BYPASS PRO · Công cụ hỗ trợ chuyển hướng thủ công</div>
+</main>
+<script>
+const shortInput=document.getElementById('shortUrl');
+const finalInput=document.getElementById('finalUrl');
+const result=document.getElementById('result');
+function validHttp(value){try{const u=new URL(value);return u.protocol==='http:'||u.protocol==='https:'}catch{return false}}
+function show(message){result.textContent=message;result.classList.remove('hidden')}
+document.getElementById('openBtn').addEventListener('click',()=>{
+ const value=shortInput.value.trim();
+ if(!validHttp(value)){show('Vui lòng nhập một URL hợp lệ bắt đầu bằng http:// hoặc https://.');return}
+ window.open(value,'_blank','noopener,noreferrer');
+ show('Đã yêu cầu mở link trong tab mới. Hãy tự hoàn thành các bước hợp lệ trên trang đó.');
+});
+document.getElementById('checkBtn').addEventListener('click',()=>{
+ const value=finalInput.value.trim();
+ if(!validHttp(value)){show('Link đích chưa hợp lệ. Hãy kiểm tra URL và thử lại.');return}
+ const u=new URL(value);
+ show('URL hợp lệ về định dạng. Tên miền: '+u.hostname+' — Hãy kiểm tra kỹ trước khi truy cập.');
+});
+document.getElementById('copyBtn').addEventListener('click',async()=>{
+ const value=finalInput.value.trim();
+ if(!validHttp(value)){show('Chưa có link đích hợp lệ để sao chép.');return}
+ try{await navigator.clipboard.writeText(value);show('Đã sao chép link đích.')}
+ catch{finalInput.select();show('Trình duyệt không cho phép sao chép tự động. Hãy sao chép URL đang được chọn.')}
+});
+document.getElementById('clearBtn').addEventListener('click',()=>{
+ shortInput.value='';finalInput.value='';result.classList.add('hidden');shortInput.focus();
+});
+</script>
+</body>
+</html>
